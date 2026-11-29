@@ -7,6 +7,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -49,13 +50,15 @@ class BookListFragment : Fragment() {
             adapter.submitList(books)
             binding.emptyState.isVisible = books.isEmpty()
             binding.bookList.isVisible = books.isNotEmpty()
+            if (books.isEmpty()) showEmptyState(viewModel.query.trim())
         }
 
-        // Search icon in the toolbar, only while this screen is visible.
+        // Toolbar search icons, only while this screen is visible.
         requireActivity().addMenuProvider(
             object : MenuProvider {
                 override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                     menuInflater.inflate(R.menu.menu_book_list, menu)
+                    setUpLocalSearch(menu.findItem(R.id.action_search_my_books))
                 }
 
                 override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -72,6 +75,49 @@ class BookListFragment : Fragment() {
             // Default bookId (-1): the detail screen opens in "new book" mode.
             findNavController().navigate(BookListFragmentDirections.actionBookListToBookDetail())
         }
+    }
+
+    /**
+     * The search field in the toolbar filters the list as the user types.
+     * The menu is rebuilt each time the screen comes back (e.g. from a book's
+     * details), so an unfinished search is reopened with its text.
+     */
+    private fun setUpLocalSearch(item: MenuItem) {
+        val searchView = item.actionView as SearchView
+        searchView.queryHint = getString(R.string.hint_search_my_books)
+
+        val savedQuery = viewModel.query
+        if (savedQuery.isNotEmpty()) {
+            item.expandActionView()
+            searchView.setQuery(savedQuery, false)
+            searchView.clearFocus() // no keyboard popping up on return
+        }
+
+        // Set after restoring: expanding the field clears its text, which must not wipe the saved query.
+        searchView.setOnQueryTextListener(
+            object : SearchView.OnQueryTextListener {
+                override fun onQueryTextChange(newText: String): Boolean {
+                    // When the screen is left, the toolbar collapses the field and empties it;
+                    // that is not the user clearing the search, so it is ignored.
+                    if (isResumed) viewModel.setQuery(newText)
+                    return true
+                }
+
+                override fun onQueryTextSubmit(query: String): Boolean {
+                    searchView.clearFocus() // hides the keyboard, the list is already filtered
+                    return true
+                }
+            },
+        )
+    }
+
+    /** Empty diary, or a search that matched nothing. */
+    private fun showEmptyState(query: String) {
+        val searching = query.isNotEmpty()
+        binding.emptyIcon.setImageResource(if (searching) R.drawable.ic_search else R.drawable.ic_book_empty)
+        binding.emptyTitle.text =
+            if (searching) getString(R.string.no_matches_title, query) else getString(R.string.empty_list_title)
+        binding.emptyHint.setText(if (searching) R.string.no_matches_hint else R.string.empty_list_hint)
     }
 
     private fun openBook(book: Book) {

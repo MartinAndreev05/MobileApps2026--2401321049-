@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Filters the user's own books; expands into a search field in the toolbar. -->
+    <item
+        android:id="@+id/action_search_my_books"
+        android:icon="@drawable/ic_search"
+        android:title="@string/action_search_my_books"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="ifRoom|collapseActionView" />
+    <!-- Globe icon, so it is not confused with the search above. -->
     <item
         android:id="@+id/action_search_online"
-        android:icon="@drawable/ic_search"
+        android:icon="@drawable/ic_public"
         android:title="@string/action_search_online"
         app:showAsAction="ifRoom" />
 </menu>

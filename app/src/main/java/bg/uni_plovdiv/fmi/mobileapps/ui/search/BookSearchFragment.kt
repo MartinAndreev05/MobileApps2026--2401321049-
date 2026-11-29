@@ -53,6 +53,7 @@ class BookSearchFragment : Fragment() {
                 false
             }
         }
+        binding.searchButton.setOnClickListener { startSearch() }
         binding.queryInput.doAfterTextChanged { binding.queryLayout.error = null }
         binding.retryButton.setOnClickListener { viewModel.retry() }
 

@@ -10,6 +10,10 @@
     <string name="empty_list_title">Все още нямаш книги</string>
     <string name="empty_list_hint">Натисни + за да добавиш първата</string>
     <string name="action_add_book">Добави книга</string>
+    <string name="action_search_my_books">Търси в моите книги</string>
+    <string name="hint_search_my_books">Заглавие или автор</string>
+    <string name="no_matches_title">Няма книги за „%1$s“</string>
+    <string name="no_matches_hint">Опитай с друго заглавие или автор</string>
 
     <!-- Reading status -->
     <string name="label_status">Статус</string>
@@ -39,6 +43,7 @@
     <string name="title_search">Търсене в Open Library</string>
     <string name="action_search_online">Търси в Open Library</string>
     <string name="hint_search">Заглавие, автор или ISBN</string>
+    <string name="action_search">Търси</string>
     <string name="search_hint">Потърси книга и я избери – заглавието, авторът и корицата ще се попълнят сами.</string>
     <string name="search_no_results">Няма резултати за „%1$s“</string>
     <string name="action_retry">Опитай пак</string>
