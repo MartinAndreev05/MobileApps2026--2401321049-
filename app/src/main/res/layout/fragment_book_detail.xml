@@ -138,6 +138,26 @@
                 android:text="@string/status_read" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
+        <TextView
+            android:id="@+id/ratingLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/ratingBar"
+            android:text="@string/label_rating"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- 0 stars = no rating yet. -->
+        <RatingBar
+            android:id="@+id/ratingBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:numStars="5"
+            android:progressTint="?attr/colorPrimary"
+            android:stepSize="1" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/notesLayout"
             style="?attr/textInputOutlinedStyle"

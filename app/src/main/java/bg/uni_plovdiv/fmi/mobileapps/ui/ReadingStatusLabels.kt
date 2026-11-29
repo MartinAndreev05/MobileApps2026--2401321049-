@@ -11,3 +11,11 @@ fun ReadingStatus.labelRes(): Int = when (this) {
     ReadingStatus.READING -> R.string.status_reading
     ReadingStatus.READ -> R.string.status_read
 }
+
+/** A rating as five stars, e.g. 3 -> "★★★☆☆". */
+fun ratingStars(rating: Int): String {
+    val filled = rating.coerceIn(0, MAX_RATING)
+    return "★".repeat(filled) + "☆".repeat(MAX_RATING - filled)
+}
+
+const val MAX_RATING = 5

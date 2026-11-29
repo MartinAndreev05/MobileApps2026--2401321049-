@@ -11,6 +11,7 @@ import bg.uni_plovdiv.fmi.mobileapps.data.BookRepository
 import bg.uni_plovdiv.fmi.mobileapps.data.local.Book
 import bg.uni_plovdiv.fmi.mobileapps.data.local.PhotoStorage
 import bg.uni_plovdiv.fmi.mobileapps.data.local.ReadingStatus
+import bg.uni_plovdiv.fmi.mobileapps.ui.MAX_RATING
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -95,12 +96,14 @@ class BookDetailViewModel @Inject constructor(
     /**
      * Validates the form values and, if they are valid, adds a new book or
      * updates the edited one. Invalid values only update [errors].
+     * [rating] is 1 to 5 stars, or null for no rating; other values are stored as null.
      */
-    fun save(title: String, author: String, notes: String, status: ReadingStatus) {
+    fun save(title: String, author: String, notes: String, status: ReadingStatus, rating: Int? = null) {
         if (saving) return // ignore double taps while the first save is running
         val cleanTitle = title.trim()
         val cleanAuthor = author.trim()
         val cleanNotes = notes.trim()
+        val cleanRating = rating?.takeIf { it in 1..MAX_RATING }
 
         val result = BookFormValidator.validate(cleanTitle, cleanAuthor, cleanNotes)
         _errors.value = result
@@ -117,6 +120,7 @@ class BookDetailViewModel @Inject constructor(
                         author = cleanAuthor,
                         notes = cleanNotes,
                         status = status,
+                        rating = cleanRating,
                         coverUrl = prefillCoverUrl,
                         photoPath = photo,
                     ),
@@ -128,6 +132,7 @@ class BookDetailViewModel @Inject constructor(
                         author = cleanAuthor,
                         notes = cleanNotes,
                         status = status,
+                        rating = cleanRating,
                         photoPath = photo,
                     ),
                 )

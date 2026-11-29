@@ -43,8 +43,8 @@ class BookRepositoryTest {
     @Test
     fun getBook_returnsTheBookOrNull() = runTest {
         dao.stub {
-            onBlocking { getById(7) } doReturn book
-            onBlocking { getById(8) } doReturn null
+            on { getById(7) } doReturn book
+            on { getById(8) } doReturn null
         }
 
         assertEquals(book, repository.getBook(7))
@@ -53,7 +53,7 @@ class BookRepositoryTest {
 
     @Test
     fun addBook_setsBothDatesToNowAndReturnsNewId() = runTest {
-        dao.stub { onBlocking { insert(any()) } doReturn 42L }
+        dao.stub { on { insert(any()) } doReturn 42L }
 
         val id = repository.addBook(book.copy(id = 0))
 
@@ -89,7 +89,7 @@ class BookRepositoryTest {
     @Test
     fun searchOnline_trimsTheQuery() = runTest {
         val found = listOf(OnlineBook("/works/1", "Dune", "Frank Herbert", null, 1965))
-        remote.stub { onBlocking { search("dune") } doReturn found }
+        remote.stub { on { search("dune") } doReturn found }
 
         assertEquals(found, repository.searchOnline("  dune  "))
     }

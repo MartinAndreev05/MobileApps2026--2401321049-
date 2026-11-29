@@ -13,6 +13,9 @@
 
     <!-- Reading status -->
     <string name="label_status">Статус</string>
+    <string name="label_rating">Оценка</string>
+    <!-- Status and stars on a book card, e.g. "Прочетена · ★★★★☆". -->
+    <string name="status_with_rating">%1$s · %2$s</string>
     <string name="status_want_to_read">Искам да я прочета</string>
     <string name="status_want_to_read_short">Ще чета</string>
     <string name="status_reading">Чета</string>
@@ -64,6 +67,7 @@
     <string name="action_share">Сподели</string>
     <string name="share_chooser_title">Сподели книгата чрез</string>
     <string name="share_text">„%1$s“ от %2$s\nСтатус: %3$s</string>
+    <string name="share_text_rating">\nОценка: %1$s</string>
     <string name="share_text_notes">\n\nБележки: %1$s</string>
 
     <!-- Form errors -->

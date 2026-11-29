@@ -27,7 +27,7 @@ class BookRemoteDataSourceTest {
     @Test
     fun search_mapsResultsAndSkipsUnusableOnes() = runTest {
         api.stub {
-            onBlocking { search(any(), any(), any()) } doReturn SearchResponseDto(
+            on { search(any(), any(), any()) } doReturn SearchResponseDto(
                 numFound = 2,
                 docs = listOf(
                     BookDocDto(key = "/works/1", title = "Dune", authorNames = listOf("Frank Herbert")),
@@ -45,7 +45,7 @@ class BookRemoteDataSourceTest {
 
     @Test
     fun search_withoutDocs_returnsEmptyList() = runTest {
-        api.stub { onBlocking { search(any(), any(), any()) } doReturn SearchResponseDto() }
+        api.stub { on { search(any(), any(), any()) } doReturn SearchResponseDto() }
 
         assertTrue(dataSource.search("zzzz").isEmpty())
     }
@@ -62,7 +62,7 @@ class BookRemoteDataSourceTest {
     @Test
     fun search_cancelled_isNotTurnedIntoAnError() = runTest {
         val cancelled = CancellationException("newer search started")
-        api.stub { onBlocking { search(any(), any(), any()) } doSuspendableAnswer { throw cancelled } }
+        api.stub { on { search(any(), any(), any()) } doSuspendableAnswer { throw cancelled } }
 
         try {
             dataSource.search("dune")
@@ -82,7 +82,7 @@ class BookRemoteDataSourceTest {
     }
 
     private suspend fun assertSearchFails(failure: Exception, expected: NetworkError) {
-        api.stub { onBlocking { search(any(), any(), any()) } doSuspendableAnswer { throw failure } }
+        api.stub { on { search(any(), any(), any()) } doSuspendableAnswer { throw failure } }
         try {
             dataSource.search("dune")
             fail("Expected NetworkException for $failure")

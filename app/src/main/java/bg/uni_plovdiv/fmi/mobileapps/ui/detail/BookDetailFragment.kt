@@ -33,6 +33,7 @@ import bg.uni_plovdiv.fmi.mobileapps.data.local.ReadingStatus
 import bg.uni_plovdiv.fmi.mobileapps.databinding.FragmentBookDetailBinding
 import bg.uni_plovdiv.fmi.mobileapps.ui.labelRes
 import bg.uni_plovdiv.fmi.mobileapps.ui.loadBookImage
+import bg.uni_plovdiv.fmi.mobileapps.ui.ratingStars
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
@@ -85,6 +86,9 @@ class BookDetailFragment : Fragment() {
         binding.takePhotoButton.setOnClickListener { onTakePhotoClicked() }
         binding.removePhotoButton.setOnClickListener { viewModel.removePhoto() }
 
+        // A new, empty book emits nothing below: show the placeholder cover right away.
+        showImage()
+
         // viewLifecycleOwner (not the fragment itself) stops the observers when the view
         // is destroyed, so they never touch a dead view and the view is not leaked.
         viewModel.book.observe(viewLifecycleOwner) { book ->
@@ -99,6 +103,7 @@ class BookDetailFragment : Fragment() {
                 binding.authorInput.setText(book.author)
                 binding.notesInput.setText(book.notes)
                 binding.statusGroup.check(book.status.buttonId())
+                binding.ratingBar.rating = (book.rating ?: 0).toFloat()
             }
         }
         viewModel.photoPath.observe(viewLifecycleOwner) { path ->
@@ -124,6 +129,7 @@ class BookDetailFragment : Fragment() {
                 author = binding.authorInput.text?.toString().orEmpty(),
                 notes = binding.notesInput.text?.toString().orEmpty(),
                 status = selectedStatus(),
+                rating = selectedRating(),
             )
         }
     }
@@ -196,6 +202,7 @@ class BookDetailFragment : Fragment() {
         val author = binding.authorInput.text?.toString().orEmpty().trim()
         val notes = binding.notesInput.text?.toString().orEmpty().trim()
         var text = getString(R.string.share_text, title, author, getString(selectedStatus().labelRes()))
+        selectedRating()?.let { text += getString(R.string.share_text_rating, ratingStars(it)) }
         if (notes.isNotEmpty()) text += getString(R.string.share_text_notes, notes)
 
         val send = Intent(Intent.ACTION_SEND)
@@ -269,6 +276,9 @@ class BookDetailFragment : Fragment() {
         R.id.statusRead -> ReadingStatus.READ
         else -> ReadingStatus.WANT_TO_READ
     }
+
+    /** The stars the user picked, or null for 0 stars (no rating). */
+    private fun selectedRating(): Int? = binding.ratingBar.rating.toInt().takeIf { it > 0 }
 
     private fun ReadingStatus.buttonId(): Int = when (this) {
         ReadingStatus.WANT_TO_READ -> R.id.statusWantToRead

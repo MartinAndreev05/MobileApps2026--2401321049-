@@ -5,10 +5,12 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import bg.uni_plovdiv.fmi.mobileapps.R
 import bg.uni_plovdiv.fmi.mobileapps.data.local.Book
 import bg.uni_plovdiv.fmi.mobileapps.databinding.ItemBookBinding
 import bg.uni_plovdiv.fmi.mobileapps.ui.labelRes
 import bg.uni_plovdiv.fmi.mobileapps.ui.loadBookImage
+import bg.uni_plovdiv.fmi.mobileapps.ui.ratingStars
 
 /**
  * Shows books as cards. ListAdapter compares the old and new list with [BookDiff]
@@ -43,7 +45,11 @@ class BookAdapter(private val onBookClick: (Book) -> Unit) : ListAdapter<Book, B
             this.book = book
             binding.bookTitle.text = book.title
             binding.bookAuthor.text = book.author
-            binding.bookStatus.setText(book.status.labelRes())
+            val context = binding.root.context
+            val status = context.getString(book.status.labelRes())
+            binding.bookStatus.text = book.rating?.let {
+                context.getString(R.string.status_with_rating, status, ratingStars(it))
+            } ?: status
             binding.bookCover.loadBookImage(book.photoPath, book.coverUrl)
         }
     }

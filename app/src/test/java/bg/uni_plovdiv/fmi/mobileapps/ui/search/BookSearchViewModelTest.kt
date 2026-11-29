@@ -47,7 +47,7 @@ class BookSearchViewModelTest {
 
     @Test
     fun foundBooks_areShown() = runTest {
-        repository.stub { onBlocking { searchOnline("dune") } doReturn listOf(dune) }
+        repository.stub { on { searchOnline("dune") } doReturn listOf(dune) }
 
         viewModel.search("  dune ")
 
@@ -56,7 +56,7 @@ class BookSearchViewModelTest {
 
     @Test
     fun nothingFound_showsNoResultsWithTheQuery() = runTest {
-        repository.stub { onBlocking { searchOnline("qwxz") } doReturn emptyList() }
+        repository.stub { on { searchOnline("qwxz") } doReturn emptyList() }
 
         viewModel.search("qwxz")
 
@@ -66,7 +66,7 @@ class BookSearchViewModelTest {
     @Test
     fun networkFailure_showsTheError() = runTest {
         repository.stub {
-            onBlocking { searchOnline("dune") } doSuspendableAnswer { throw NetworkException(NetworkError.NO_INTERNET) }
+            on { searchOnline("dune") } doSuspendableAnswer { throw NetworkException(NetworkError.NO_INTERNET) }
         }
 
         viewModel.search("dune")
@@ -77,7 +77,7 @@ class BookSearchViewModelTest {
     @Test
     fun whileSearching_stateIsLoading() = runTest {
         val answer = CompletableDeferred<List<OnlineBook>>()
-        repository.stub { onBlocking { searchOnline("dune") } doSuspendableAnswer { answer.await() } }
+        repository.stub { on { searchOnline("dune") } doSuspendableAnswer { answer.await() } }
 
         viewModel.search("dune")
         assertEquals(SearchUiState.Loading, viewModel.state.value)
@@ -91,8 +91,8 @@ class BookSearchViewModelTest {
         val slow = CompletableDeferred<List<OnlineBook>>()
         val emma = OnlineBook("/works/2", "Emma", "Jane Austen", null, 1815)
         repository.stub {
-            onBlocking { searchOnline("dune") } doSuspendableAnswer { slow.await() }
-            onBlocking { searchOnline("emma") } doReturn listOf(emma)
+            on { searchOnline("dune") } doSuspendableAnswer { slow.await() }
+            on { searchOnline("emma") } doReturn listOf(emma)
         }
 
         viewModel.search("dune")
@@ -106,7 +106,7 @@ class BookSearchViewModelTest {
     fun retry_repeatsTheLastSearch() = runTest {
         var online = false
         repository.stub {
-            onBlocking { searchOnline("dune") } doSuspendableAnswer {
+            on { searchOnline("dune") } doSuspendableAnswer {
                 if (online) listOf(dune) else throw NetworkException(NetworkError.TIMEOUT)
             }
         }

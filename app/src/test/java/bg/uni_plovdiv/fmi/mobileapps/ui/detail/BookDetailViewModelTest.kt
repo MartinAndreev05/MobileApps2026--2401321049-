@@ -50,7 +50,7 @@ class BookDetailViewModelTest {
     )
 
     private val repository: BookRepository = mock {
-        onBlocking { getBook(7) } doReturn existing
+        on { getBook(7) } doReturn existing
     }
     private val cameraUri: Uri = mock()
     private val photoStorage: PhotoStorage = mock {
@@ -148,6 +148,26 @@ class BookDetailViewModelTest {
         )
         verify(photoStorage, never()).delete(anyOrNull())
         assertEquals(true, viewModel.saved.value)
+    }
+
+    @Test
+    fun save_storesTheRating() = runTest {
+        val viewModel = editViewModel()
+
+        viewModel.save(title = "Dune", author = "Frank Herbert", notes = "", status = ReadingStatus.READ, rating = 4)
+
+        verify(repository).updateBook(existing.copy(notes = "", status = ReadingStatus.READ, rating = 4))
+    }
+
+    @Test
+    fun save_ratingOutsideOneToFive_isStoredAsNoRating() = runTest {
+        val viewModel = newBookViewModel()
+
+        viewModel.save(title = "Emma", author = "Jane Austen", notes = "", status = ReadingStatus.READ, rating = 6)
+
+        val added = argumentCaptor<Book>()
+        verify(repository).addBook(added.capture())
+        assertNull(added.firstValue.rating)
     }
 
     @Test

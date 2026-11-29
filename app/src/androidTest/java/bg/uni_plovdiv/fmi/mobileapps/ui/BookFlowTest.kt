@@ -72,6 +72,7 @@ class BookFlowTest {
         onView(withId(R.id.titleInput)).perform(replaceText("Под игото"))
         onView(withId(R.id.authorInput)).perform(replaceText("Иван Вазов"))
         onView(withId(R.id.statusRead)).perform(click())
+        onView(withId(R.id.ratingBar)).perform(scrollTo(), setRating(4))
         onView(withId(R.id.notesInput)).perform(replaceText("Любима книга"))
         onView(withId(R.id.saveButton)).perform(scrollTo(), click())
 
@@ -82,7 +83,7 @@ class BookFlowTest {
                 allOf(
                     hasDescendant(withText("Под игото")),
                     hasDescendant(withText("Иван Вазов")),
-                    hasDescendant(withText(R.string.status_read)),
+                    hasDescendant(withText("Прочетена · ★★★★☆")),
                 ),
             ),
         )
