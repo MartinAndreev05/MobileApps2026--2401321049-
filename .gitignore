@@ -42,3 +42,6 @@ google-services.json
 
 # Personal notes
 PLAN_KOMITI.txt
+
+# Release signing secrets
+keystore.properties

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
@@ -24,15 +26,32 @@ android {
         testInstrumentationRunner = "bg.uni_plovdiv.fmi.mobileapps.HiltTestRunner"
     }
 
+    signingConfigs {
+        // The release key and its passwords are never committed. They are read from
+        // keystore.properties in the project root (ignored by Git) or from environment variables.
+        // Without them the release APK is built unsigned.
+        val signing = releaseSigningProperties()
+        if (signing != null) {
+            create("release") {
+                storeFile = file(signing.getValue("storeFile"))
+                storePassword = signing.getValue("storePassword")
+                keyAlias = signing.getValue("keyAlias")
+                keyPassword = signing.getValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Records JaCoCo coverage while the JVM unit tests run (see jacocoTestReport below).
             enableUnitTestCoverage = true
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Shrink and optimize the whole app. The template limited this to androidx/kotlin/kotlinx,
+                // which made R8 hide Kotlin classes that OkHttp extends (IllegalAccessError at start-up).
             }
         }
     }
@@ -221,4 +240,25 @@ tasks.register<JavaExec>("detekt") {
 
 tasks.named("check") {
     dependsOn("ktlintCheck", "detekt")
+}
+
+// ---- Release signing ----
+// keystore.properties (project root, not in Git):
+//   storeFile=C:/path/to/release.jks
+//   storePassword=...
+//   keyAlias=...
+//   keyPassword=...
+// or the environment variables RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.
+fun releaseSigningProperties(): Map<String, String>? {
+    val keys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val file = rootProject.file("keystore.properties")
+    val values = if (file.exists()) {
+        val properties = Properties().apply { file.inputStream().use(::load) }
+        keys.associateWith { properties.getProperty(it) }
+    } else {
+        val envNames =
+            listOf("RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
+        keys.zip(envNames).associate { (key, env) -> key to System.getenv(env) }
+    }
+    return if (values.values.all { !it.isNullOrBlank() }) values.mapValues { it.value!! } else null
 }
