@@ -25,12 +25,11 @@ object BookFormValidator {
     const val MAX_AUTHOR_LENGTH = 100
     const val MAX_NOTES_LENGTH = 2000
 
-    fun validate(title: String, author: String, notes: String): BookFormErrors =
-        BookFormErrors(
-            title = checkRequired(title, MAX_TITLE_LENGTH),
-            author = checkRequired(author, MAX_AUTHOR_LENGTH),
-            notes = if (notes.length > MAX_NOTES_LENGTH) FieldError.TOO_LONG else null,
-        )
+    fun validate(title: String, author: String, notes: String): BookFormErrors = BookFormErrors(
+        title = checkRequired(title, MAX_TITLE_LENGTH),
+        author = checkRequired(author, MAX_AUTHOR_LENGTH),
+        notes = if (notes.length > MAX_NOTES_LENGTH) FieldError.TOO_LONG else null,
+    )
 
     private fun checkRequired(value: String, maxLength: Int): FieldError? = when {
         value.isBlank() -> FieldError.REQUIRED

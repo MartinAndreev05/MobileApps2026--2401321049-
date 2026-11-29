@@ -13,6 +13,7 @@ import bg.uni_plovdiv.fmi.mobileapps.data.local.PhotoStorage
 import bg.uni_plovdiv.fmi.mobileapps.data.local.ReadingStatus
 import bg.uni_plovdiv.fmi.mobileapps.testutil.MainDispatcherRule
 import bg.uni_plovdiv.fmi.mobileapps.testutil.observedValue
+import java.io.File
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +30,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.stub
 import org.mockito.kotlin.verify
-import java.io.File
 
 class BookDetailViewModelTest {
 
@@ -144,7 +144,7 @@ class BookDetailViewModelTest {
         viewModel.save(title = "Dune Messiah", author = "Frank Herbert", notes = "", status = ReadingStatus.READ)
 
         verify(repository).updateBook(
-            existing.copy(title = "Dune Messiah", notes = "", status = ReadingStatus.READ)
+            existing.copy(title = "Dune Messiah", notes = "", status = ReadingStatus.READ),
         )
         verify(photoStorage, never()).delete(anyOrNull())
         assertEquals(true, viewModel.saved.value)

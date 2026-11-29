@@ -39,6 +39,8 @@
     <string name="search_hint">Потърси книга и я избери – заглавието, авторът и корицата ще се попълнят сами.</string>
     <string name="search_no_results">Няма резултати за „%1$s“</string>
     <string name="action_retry">Опитай пак</string>
+    <!-- %1$d is a year; no grouping, so 1937 does not become "1 937". -->
+    <string name="first_publish_year">%1$d</string>
     <string name="unknown_author">Неизвестен автор</string>
     <string name="error_query_too_short">Въведи поне 2 знака</string>
     <string name="error_no_internet">Няма връзка с интернет. Провери мрежата и опитай пак.</string>

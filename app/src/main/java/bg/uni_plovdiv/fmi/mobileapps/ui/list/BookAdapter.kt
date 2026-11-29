@@ -16,9 +16,7 @@ import bg.uni_plovdiv.fmi.mobileapps.ui.loadBookImage
  *
  * @param onBookClick called with the tapped book.
  */
-class BookAdapter(
-    private val onBookClick: (Book) -> Unit,
-) : ListAdapter<Book, BookAdapter.BookViewHolder>(BookDiff) {
+class BookAdapter(private val onBookClick: (Book) -> Unit) : ListAdapter<Book, BookAdapter.BookViewHolder>(BookDiff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BookViewHolder {
         val binding = ItemBookBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -32,10 +30,8 @@ class BookAdapter(
     /** The book shown at [position]; used by swipe-to-delete. */
     fun bookAt(position: Int): Book = getItem(position)
 
-    class BookViewHolder(
-        private val binding: ItemBookBinding,
-        onBookClick: (Book) -> Unit,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    class BookViewHolder(private val binding: ItemBookBinding, onBookClick: (Book) -> Unit) :
+        RecyclerView.ViewHolder(binding.root) {
 
         private var book: Book? = null
 

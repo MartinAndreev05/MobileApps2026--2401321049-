@@ -1,5 +1,8 @@
 package bg.uni_plovdiv.fmi.mobileapps.data.remote
 
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -15,9 +18,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.stub
 import retrofit2.HttpException
 import retrofit2.Response
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 
 class BookRemoteDataSourceTest {
 

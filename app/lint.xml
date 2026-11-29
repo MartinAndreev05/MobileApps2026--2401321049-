@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Coil 3.5+ needs kotlin-stdlib 2.4, but the Kotlin compiler built into
+         AGP 9.5 reads only up to 2.3, so Coil stays on 3.4.x for now. -->
+    <issue id="NewerVersionAvailable">
+        <ignore regexp="coil" />
+    </issue>
+</lint>

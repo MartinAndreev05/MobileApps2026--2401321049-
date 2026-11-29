@@ -32,11 +32,7 @@ class BookListFragment : Fragment() {
 
     private val viewModel: BookListViewModel by viewModels()
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentBookListBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -81,7 +77,7 @@ class BookListFragment : Fragment() {
     private fun openBook(book: Book) {
         // Safe Args: the bookId argument is type-checked at compile time.
         findNavController().navigate(
-            BookListFragmentDirections.actionBookListToBookDetail(bookId = book.id)
+            BookListFragmentDirections.actionBookListToBookDetail(bookId = book.id),
         )
     }
 
@@ -104,7 +100,7 @@ class BookListFragment : Fragment() {
                     .setAction(R.string.action_undo) { viewModel.restoreBook(book) }
                     .show()
             }
-        }
+        },
     )
 
     override fun onDestroyView() {

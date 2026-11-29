@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -65,11 +66,7 @@ class BookDetailFragment : Fragment() {
             if (granted) launchCamera() else onCameraPermissionDenied()
         }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentBookDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -166,6 +163,7 @@ class BookDetailFragment : Fragment() {
         try {
             takePicture.launch(uri)
         } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No camera app to take the photo", e)
             viewModel.onPhotoTaken(success = false)
             Snackbar.make(binding.root, R.string.no_camera_app, Snackbar.LENGTH_LONG).show()
         }
@@ -186,7 +184,7 @@ class BookDetailFragment : Fragment() {
     private fun openAppSettings() {
         startActivity(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                .setData(Uri.fromParts("package", requireContext().packageName, null))
+                .setData(Uri.fromParts("package", requireContext().packageName, null)),
         )
     }
 
@@ -230,10 +228,12 @@ class BookDetailFragment : Fragment() {
                 shareBook()
                 true
             }
+
             R.id.action_delete -> {
                 confirmDelete()
                 true
             }
+
             else -> false
         }
     }
@@ -287,5 +287,9 @@ class BookDetailFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        const val TAG = "BookDetailFragment"
     }
 }

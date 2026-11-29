@@ -12,24 +12,20 @@ import bg.uni_plovdiv.fmi.mobileapps.databinding.ItemOnlineBookBinding
 import bg.uni_plovdiv.fmi.mobileapps.ui.loadCover
 
 /** Open Library search results. Tapping a row calls [onBookClick]. */
-class OnlineBookAdapter(
-    private val onBookClick: (OnlineBook) -> Unit,
-) : ListAdapter<OnlineBook, OnlineBookAdapter.ViewHolder>(Diff) {
+class OnlineBookAdapter(private val onBookClick: (OnlineBook) -> Unit) :
+    ListAdapter<OnlineBook, OnlineBookAdapter.ViewHolder>(Diff) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-        ViewHolder(
-            ItemOnlineBookBinding.inflate(LayoutInflater.from(parent.context), parent, false),
-            onBookClick,
-        )
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder = ViewHolder(
+        ItemOnlineBookBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+        onBookClick,
+    )
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
 
-    class ViewHolder(
-        private val binding: ItemOnlineBookBinding,
-        onBookClick: (OnlineBook) -> Unit,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    class ViewHolder(private val binding: ItemOnlineBookBinding, onBookClick: (OnlineBook) -> Unit) :
+        RecyclerView.ViewHolder(binding.root) {
 
         private var book: OnlineBook? = null
 
@@ -44,7 +40,9 @@ class OnlineBookAdapter(
                 binding.root.context.getString(R.string.unknown_author)
             }
             binding.year.isVisible = book.firstPublishYear != null
-            binding.year.text = book.firstPublishYear?.toString()
+            binding.year.text = book.firstPublishYear?.let {
+                binding.root.context.getString(R.string.first_publish_year, it)
+            }
             binding.cover.loadCover(book.coverUrl)
         }
     }

@@ -32,11 +32,7 @@ class BookSearchFragment : Fragment() {
 
     private val viewModel: BookSearchViewModel by viewModels()
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentBookSearchBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -104,7 +100,7 @@ class BookSearchFragment : Fragment() {
                 title = book.title,
                 author = book.author,
                 coverUrl = book.coverUrl,
-            )
+            ),
         )
     }
 

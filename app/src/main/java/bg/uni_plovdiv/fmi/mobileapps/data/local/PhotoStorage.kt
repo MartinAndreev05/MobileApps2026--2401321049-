@@ -15,9 +15,7 @@ import javax.inject.Singleton
  * temporary access to a single file through a content:// URI from [FileProvider].
  */
 @Singleton
-class PhotoStorage @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
+class PhotoStorage @Inject constructor(@param:ApplicationContext private val context: Context) {
 
     private val photoDir: File
         get() = File(context.filesDir, PHOTO_DIR).apply { mkdirs() }

@@ -7,8 +7,8 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
-import okhttp3.OkHttpClient
 import javax.inject.Inject
+import okhttp3.OkHttpClient
 
 /**
  * Application class. @HiltAndroidApp starts Hilt, which then creates the
@@ -16,15 +16,16 @@ import javax.inject.Inject
  * and injects them where needed.
  */
 @HiltAndroidApp
-class ReadingDiaryApplication : Application(), SingletonImageLoader.Factory {
+class ReadingDiaryApplication :
+    Application(),
+    SingletonImageLoader.Factory {
 
     @Inject
     lateinit var okHttpClient: OkHttpClient
 
     /** Book covers are loaded with Coil through the same OkHttp client as the API. */
-    override fun newImageLoader(context: PlatformContext): ImageLoader =
-        ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { okHttpClient })) }
-            .crossfade(true)
-            .build()
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { okHttpClient })) }
+        .crossfade(true)
+        .build()
 }

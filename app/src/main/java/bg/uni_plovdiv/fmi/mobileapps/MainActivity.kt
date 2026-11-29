@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         // Keep content clear of the status bar, navigation bar and keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime(),
             )
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets

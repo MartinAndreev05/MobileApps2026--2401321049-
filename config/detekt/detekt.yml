@@ -1,0 +1,17 @@
+# Only the differences from detekt's default rules (buildUponDefaultConfig = true).
+naming:
+  FunctionNaming:
+    # Test names like `save_newBook_addsTrimmedValues` read as sentences.
+    excludes: ['**/test/**', '**/androidTest/**']
+  PackageNaming:
+    # The package name is given by the course: bg.uni_plovdiv.fmi.mobileapps
+    active: false
+style:
+  MagicNumber:
+    excludes: ['**/test/**', '**/androidTest/**']
+complexity:
+  TooManyFunctions:
+    # Fragments have many small private helpers and lifecycle overrides;
+    # count only the functions other classes can call.
+    ignorePrivate: true
+    ignoreOverridden: true

@@ -45,9 +45,7 @@ class OnlineBookMapperTest {
 
     @Test
     fun missingOptionalFields_giveEmptyAuthorAndNoCover() {
-        val dto = BookDocDto(key = "/works/1", title = "  Title  ", authorNames = null, coverId = null, firstPublishYear = null)
-
-        val book = dto.toOnlineBook()!!
+        val book = BookDocDto(key = "/works/1", title = "  Title  ").toOnlineBook()!!
 
         assertEquals("Title", book.title)
         assertEquals("", book.author)
@@ -57,16 +55,14 @@ class OnlineBookMapperTest {
 
     @Test
     fun invalidCoverId_givesNoCover() {
-        val dto = BookDocDto(key = "/works/1", title = "Title", authorNames = null, coverId = -1, firstPublishYear = null)
-
-        assertNull(dto.toOnlineBook()?.coverUrl)
+        assertNull(BookDocDto(key = "/works/1", title = "Title", coverId = -1).toOnlineBook()?.coverUrl)
     }
 
     @Test
     fun resultWithoutKeyOrTitle_isSkipped() {
-        assertNull(BookDocDto(key = null, title = "Title", authorNames = null, coverId = null, firstPublishYear = null).toOnlineBook())
-        assertNull(BookDocDto(key = " ", title = "Title", authorNames = null, coverId = null, firstPublishYear = null).toOnlineBook())
-        assertNull(BookDocDto(key = "/works/1", title = null, authorNames = null, coverId = null, firstPublishYear = null).toOnlineBook())
-        assertNull(BookDocDto(key = "/works/1", title = "  ", authorNames = null, coverId = null, firstPublishYear = null).toOnlineBook())
+        assertNull(BookDocDto(key = null, title = "Title").toOnlineBook())
+        assertNull(BookDocDto(key = " ", title = "Title").toOnlineBook())
+        assertNull(BookDocDto(key = "/works/1", title = null).toOnlineBook())
+        assertNull(BookDocDto(key = "/works/1", title = "  ").toOnlineBook())
     }
 }

@@ -22,8 +22,7 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        AppDatabase.create(context)
+    fun provideDatabase(@ApplicationContext context: Context): AppDatabase = AppDatabase.create(context)
 
     @Provides
     fun provideBookDao(database: AppDatabase): BookDao = database.bookDao()

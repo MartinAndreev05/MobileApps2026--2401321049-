@@ -4,7 +4,6 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.action.ViewActions.swipeLeft
@@ -22,6 +21,7 @@ import bg.uni_plovdiv.fmi.mobileapps.data.local.Book
 import bg.uni_plovdiv.fmi.mobileapps.data.local.ReadingStatus
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
@@ -29,7 +29,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import javax.inject.Inject
 
 /**
  * UI tests of the main flows through the real screens (list → form → list).
@@ -73,7 +72,7 @@ class BookFlowTest {
         onView(withId(R.id.titleInput)).perform(replaceText("Под игото"))
         onView(withId(R.id.authorInput)).perform(replaceText("Иван Вазов"))
         onView(withId(R.id.statusRead)).perform(click())
-        onView(withId(R.id.notesInput)).perform(replaceText("Любима книга"), closeSoftKeyboard())
+        onView(withId(R.id.notesInput)).perform(replaceText("Любима книга"))
         onView(withId(R.id.saveButton)).perform(scrollTo(), click())
 
         // Back on the list: the empty state is gone and the new card shows the values.
@@ -84,8 +83,8 @@ class BookFlowTest {
                     hasDescendant(withText("Под игото")),
                     hasDescendant(withText("Иван Вазов")),
                     hasDescendant(withText(R.string.status_read)),
-                )
-            )
+                ),
+            ),
         )
     }
 
@@ -111,7 +110,7 @@ class BookFlowTest {
         onView(withText("Тютюн")).eventually(isDisplayed())
         onView(withText("Тютюн")).perform(click())
         onView(withId(R.id.titleInput)).eventually(withText("Тютюн"))
-        onView(withId(R.id.titleInput)).perform(replaceText("Тютюн (второ издание)"), closeSoftKeyboard())
+        onView(withId(R.id.titleInput)).perform(replaceText("Тютюн (второ издание)"))
         onView(withId(R.id.saveButton)).perform(scrollTo(), click())
 
         onView(withText("Тютюн (второ издание)")).eventually(isDisplayed())

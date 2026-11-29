@@ -9,9 +9,9 @@ import bg.uni_plovdiv.fmi.mobileapps.data.remote.NetworkError
 import bg.uni_plovdiv.fmi.mobileapps.data.remote.NetworkException
 import bg.uni_plovdiv.fmi.mobileapps.data.remote.OnlineBook
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Everything the search screen can show. */
 sealed interface SearchUiState {
@@ -25,9 +25,7 @@ sealed interface SearchUiState {
 
 /** State for the Open Library search screen. Survives rotation, so results aren't fetched twice. */
 @HiltViewModel
-class BookSearchViewModel @Inject constructor(
-    private val repository: BookRepository,
-) : ViewModel() {
+class BookSearchViewModel @Inject constructor(private val repository: BookRepository) : ViewModel() {
 
     private val _state = MutableLiveData<SearchUiState>(SearchUiState.Idle)
     val state: LiveData<SearchUiState> = _state

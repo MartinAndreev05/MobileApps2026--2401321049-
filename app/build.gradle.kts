@@ -44,6 +44,11 @@ android {
         // Espresso is unreliable with animations running; Gradle turns them off for the test run.
         animationsDisabled = true
     }
+    lint {
+        lintConfig = file("lint.xml")
+        // Any lint error fails the build.
+        abortOnError = true
+    }
     buildFeatures {
         viewBinding = true
     }
@@ -84,9 +89,10 @@ val unitTestCoverageData =
     layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
 
 // The classes exactly as the unit tests ran them (after Hilt's bytecode transform).
-val coverageClasses = fileTree(layout.buildDirectory.dir("intermediates/classes/debug/transformDebugClassesWithAsm/dirs")) {
-    exclude(coverageExcludes)
-}
+val coverageClasses =
+    fileTree(layout.buildDirectory.dir("intermediates/classes/debug/transformDebugClassesWithAsm/dirs")) {
+        exclude(coverageExcludes)
+    }
 
 tasks.register<JacocoReport>("jacocoTestReport") {
     group = "verification"
@@ -140,6 +146,8 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)
+    // Shows a notification if a screen or fragment view is leaked (debug builds only).
+    debugImplementation(libs.leakcanary)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
@@ -150,4 +158,67 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
     androidTestImplementation(libs.ext.junit)
+}
+
+// ---- Code style ----
+// AGP 9 compiles Kotlin itself, so the ktlint Gradle plugin finds no Kotlin
+// source sets; ktlint runs here from its command-line jar instead.
+// Rules come from .editorconfig (Android Studio style).
+val ktlint: Configuration by configurations.creating
+
+dependencies {
+    ktlint(libs.ktlint.cli) {
+        attributes {
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+        }
+    }
+}
+
+val ktlintSources = listOf("src/**/*.kt", "*.kts", "!**/build/**")
+
+tasks.register<JavaExec>("ktlintCheck") {
+    group = "verification"
+    description = "Checks the Kotlin code style with ktlint."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    args = ktlintSources
+}
+
+tasks.register<JavaExec>("ktlintFormat") {
+    group = "formatting"
+    description = "Fixes the Kotlin code style with ktlint where it can."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
+    args = listOf("-F") + ktlintSources
+}
+
+// Static analysis for code smells (complexity, long functions, unused code...).
+// detekt 1.23 can't run on the JDK 25 that runs Gradle, so its command-line
+// jar is started on a Java 21 toolchain. Rules: config/detekt/detekt.yml.
+val detekt: Configuration by configurations.creating
+
+dependencies {
+    detekt(libs.detekt.cli)
+}
+
+tasks.register<JavaExec>("detekt") {
+    group = "verification"
+    description = "Runs detekt static analysis on the Kotlin code."
+    classpath = detekt
+    mainClass = "io.gitlab.arturbosch.detekt.cli.Main"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    val reportFile = layout.buildDirectory.file("reports/detekt/detekt.html")
+    outputs.file(reportFile)
+    args(
+        "--input", "src/main/java,src/test/java,src/androidTest/java",
+        "--config", "$rootDir/config/detekt/detekt.yml",
+        "--build-upon-default-config",
+        "--jvm-target", "11",
+        "--report", "html:${reportFile.get().asFile}",
+    )
+}
+
+tasks.named("check") {
+    dependsOn("ktlintCheck", "detekt")
 }

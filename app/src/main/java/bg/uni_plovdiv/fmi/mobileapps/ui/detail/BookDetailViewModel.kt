@@ -12,8 +12,8 @@ import bg.uni_plovdiv.fmi.mobileapps.data.local.Book
 import bg.uni_plovdiv.fmi.mobileapps.data.local.PhotoStorage
 import bg.uni_plovdiv.fmi.mobileapps.data.local.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * State for the add / edit book screen.
@@ -57,8 +57,9 @@ class BookDetailViewModel @Inject constructor(
                 }
                 emit(loaded)
             }
+
             prefillTitle != null -> emit(
-                Book(title = prefillTitle, author = prefillAuthor.orEmpty(), coverUrl = prefillCoverUrl)
+                Book(title = prefillTitle, author = prefillAuthor.orEmpty(), coverUrl = prefillCoverUrl),
             )
         }
     }
@@ -118,7 +119,7 @@ class BookDetailViewModel @Inject constructor(
                         status = status,
                         coverUrl = prefillCoverUrl,
                         photoPath = photo,
-                    )
+                    ),
                 )
             } else {
                 repository.updateBook(
@@ -128,7 +129,7 @@ class BookDetailViewModel @Inject constructor(
                         notes = cleanNotes,
                         status = status,
                         photoPath = photo,
-                    )
+                    ),
                 )
             }
             // The old photo was replaced or removed: its file is no longer needed.
