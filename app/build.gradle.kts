@@ -20,7 +20,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Starts instrumented tests with HiltTestApplication (see androidTest/HiltTestRunner).
+        testInstrumentationRunner = "bg.uni_plovdiv.fmi.mobileapps.HiltTestRunner"
     }
 
     buildTypes {
@@ -38,6 +39,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    testOptions {
+        // Espresso is unreliable with animations running; Gradle turns them off for the test run.
+        animationsDisabled = true
     }
     buildFeatures {
         viewBinding = true
@@ -141,5 +146,8 @@ dependencies {
     testImplementation(libs.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.espresso.contrib)
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
     androidTestImplementation(libs.ext.junit)
 }
